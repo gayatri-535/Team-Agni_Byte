@@ -4,6 +4,7 @@ import cors from 'cors';
 
 import connectDB from './config/db.js';
 import authRoutes from './routes/authRoutes.js';
+import complaintRoutes from './routes/complaintRoutes.js';
 
 dotenv.config();
 
@@ -14,6 +15,8 @@ app.use(cors({
     credentials: true,
 }));
 app.use(express.json());
+app.use(express.urlencoded({ extended: true }));
+app.use('/uploads', express.static('uploads'));
 
 app.get('/health', (req, res) => {
     res.status(200).json({
@@ -23,6 +26,7 @@ app.get('/health', (req, res) => {
 });
 
 app.use('/api/auth', authRoutes);
+app.use('/api/complaints', complaintRoutes);
 
 app.use((req, res) => {
     res.status(404).json({

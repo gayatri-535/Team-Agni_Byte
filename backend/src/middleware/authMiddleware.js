@@ -23,3 +23,14 @@ export const verifyToken = (req, res, next) => {
     });
   }
 };
+
+export const requireStudent = (req, res, next) => {
+  if (req.user?.role !== 'student') {
+    return res.status(403).json({
+      success: false,
+      message: 'Only student users can create complaints',
+    });
+  }
+
+  return next();
+};
