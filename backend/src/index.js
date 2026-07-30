@@ -1,6 +1,7 @@
 import dotenv from 'dotenv';
 import express from 'express';
 import cors from 'cors';
+import cookieParser from "cookie-parser";
 
 import connectDB from './config/db.js';
 import authRoutes from './routes/authRoutes.js';
@@ -9,6 +10,8 @@ import complaintRoutes from './routes/complaintRoutes.js';
 dotenv.config();
 
 const app = express();
+
+app.use(cookieParser());
 
 app.use(cors({
     origin: process.env.CORS_ORIGIN || 'http://localhost:5173',
