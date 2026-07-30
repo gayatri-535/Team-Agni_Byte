@@ -27,6 +27,19 @@ const UserSchema = new mongoose.Schema({
         type: String,
         default: null
     },
+    // Only for admins
+    department: {
+      type: String,
+      enum: [
+        "garbage",
+        "electricity",
+        "water",
+        "anti-ragging",
+        "hostel",
+        "environment",
+      ],
+      default: null,
+    },
     passwordResetExpires: {
         type: Date,
         default: null

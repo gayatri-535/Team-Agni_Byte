@@ -1,18 +1,45 @@
-import dotenv from 'dotenv'
-dotenv.config()
+import dotenv from 'dotenv';
+import express from 'express';
+import cors from 'cors';
 
-import connectDB from './db/index.js'
-import { app } from './app.js' 
+import connectDB from './config/db.js';
+import authRoutes from './routes/authRoutes.js';
 
+dotenv.config();
+
+const app = express();
+
+app.use(cors({
+    origin: process.env.CORS_ORIGIN || 'http://localhost:5173',
+    credentials: true,
+}));
+app.use(express.json());
+
+app.get('/health', (req, res) => {
+    res.status(200).json({
+        success: true,
+        data: { message: 'Green CSJMU AI backend is running' },
+    });
+});
+
+app.use('/api/auth', authRoutes);
+
+app.use((req, res) => {
+    res.status(404).json({
+        success: false,
+        message: 'Route not found',
+    });
+});
+
+const PORT = process.env.PORT || 3000;
 
 connectDB()
-.then(()=> console.log("Connected to MongoDB"))
-.then(() => {
-    app.listen(process.env.PORT, () => {
-    console.log(`Server is running on port ${process.env.PORT}!`)
+    .then(() => {
+        app.listen(PORT, () => {
+            console.log(`Server is running on port ${PORT}`);
+        });
     })
-})
-.catch((error) => {
-    console.error("Failed to connect to MongoDB:", error);
-    process.exit(1); // Exit the application if the database connection fails
-});
+    .catch((error) => {
+        console.error('Failed to connect to MongoDB:', error);
+        process.exit(1);
+    });

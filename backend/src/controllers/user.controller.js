@@ -17,6 +17,18 @@ const registerUser = asyncHandler( async (req, res, ) => {
   }
 )
 
+const registerAdmin = asyncHandler( async (req, res, ) => {
+  
+  //service layer
+  const newUser = await register(req.body);
+
+  res
+  .status(200)
+  .json(
+    new ApiResponse(200, { email: newUser.email }, "Please verify your email")
+  );
+  }
+)
 const emailVerify = asyncHandler(async (req, res)=>{
 
   await verifyEmail(req.params.token);
