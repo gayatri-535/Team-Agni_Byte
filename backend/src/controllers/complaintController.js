@@ -1,8 +1,10 @@
 import fs from 'node:fs/promises';
 
 import Complaint from '../models/Complaint.js';
+import Notification from '../models/Notification.js';
 import User from '../models/User.js';
 import { classifyComplaint } from '../services/geminiService.js';
+import { io } from '../sockets/socketManager.js';
 
 export const createComplaint = async (req, res) => {
   try {
@@ -39,6 +41,24 @@ export const createComplaint = async (req, res) => {
       assignedTo: admin?._id || null,
       aiSummary: aiResult.summary,
     });
+
+    if (admin) {
+      const message = `A new complaint was assigned to you: ${title}`;
+
+      await Notification.create({
+        receiver: admin._id,
+        complaintId: complaint._id,
+        message,
+      });
+
+      io?.to(admin._id.toString()).emit('newComplaint', {
+        complaintId: complaint._id,
+        title: complaint.title,
+        category: complaint.category,
+        priority: complaint.priority,
+        location: complaint.location,
+      });
+    }
 
     return res.status(201).json({
       success: true,

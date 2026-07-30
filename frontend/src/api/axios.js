@@ -1,27 +1,29 @@
 import axios from "axios";
 import useAuthStore from "../store/authStore";
-import { refreshTokenRequest } from "../services/authService";
+
+const apiBaseURL = import.meta.env.VITE_API_URL || "http://localhost:3000";
 
 const api = axios.create({
-  baseURL: "http://localhost:3000",
+  baseURL: apiBaseURL,
   withCredentials: true,
+});
+
+api.interceptors.request.use((config) => {
+  const token = localStorage.getItem("green-csjmu-token");
+
+  if (token) {
+    config.headers = config.headers || {};
+    config.headers.Authorization = `Bearer ${token}`;
+  }
+
+  return config;
 });
 
 api.interceptors.response.use(
   (response) => response,
   async (error) => {
-    const isRefreshCall = error.config?.url?.includes("/refresh-Token");
-    const isLogoutCall = error.config?.url?.includes("/logout");
-
-    if (error.response?.status === 401 && !error.config._retry && !isRefreshCall && !isLogoutCall) {
-      error.config._retry = true;
-      try {
-        await refreshTokenRequest();
-        return api(error.config);
-      } catch (refreshError) {
-        useAuthStore.getState().logout();
-        return Promise.reject(refreshError);
-      }
+    if (error.response?.status === 401) {
+      useAuthStore.getState().logout();
     }
 
     return Promise.reject(error);

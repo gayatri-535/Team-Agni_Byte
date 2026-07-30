@@ -1,8 +1,5 @@
 import { useForm } from "react-hook-form";
-import api from "../api/axios";
-import { useEffect } from "react";
-import { useNavigate } from "react-router-dom";
-import useAuthStore from "../store/authStore";
+import { Link } from "react-router-dom";
 import { useAuth } from "../hooks/useAuth";
 
 function Login() {
@@ -10,34 +7,38 @@ function Login() {
   const { register, handleSubmit, formState: { errors } } = useForm();
   const { handleLogin, loading, error } = useAuth();
 
-  if(loading) {
-    return <span>Logging in...</span>
-  }
-  
-  if(error) {
-    return <span>{error}</span>
-  }
-
   return (
-    <form onSubmit={handleSubmit(handleLogin)}>
-      <h1>Login Page</h1>
+    <main className="auth-screen">
+      <section className="auth-copy">
+        <p className="eyebrow">Green CSJMU</p>
+        <h1>Campus complaints, handled clearly.</h1>
+        <p>Login to submit reports, track progress, and stay updated with the campus response team.</p>
+      </section>
+
+      <form onSubmit={handleSubmit(handleLogin)} className="auth-card">
+        <div>
+          <p className="eyebrow">Welcome back</p>
+          <h2>Login</h2>
+        </div>
+        {error && <div className="error-banner">{error}</div>}
       <input
         type="email"
         placeholder="Email"
         {...register("email")}
       />
-      {errors.email && <span>Email is required</span>}
-      <br />
+      {errors.email && <span className="field-error">Email is required</span>}
       <input
         type="password"
         placeholder="Password"
         {...register("password")}
       />
-      {errors.password && <span>Password is required</span>}
-      <button type="submit" disabled={loading}>
+      {errors.password && <span className="field-error">Password is required</span>}
+      <button className="primary-button" type="submit" disabled={loading}>
         {loading ? "Logging in..." : "Login"}
       </button>
-    </form>
+        <p className="auth-switch">New here? <Link to="/register">Create an account</Link></p>
+      </form>
+    </main>
   );
 }
 

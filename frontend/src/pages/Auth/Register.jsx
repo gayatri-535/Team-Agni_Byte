@@ -1,5 +1,6 @@
 import { useForm } from "react-hook-form";
 import { useState } from "react";
+import { Link } from "react-router-dom";
 import { registerRequest } from "../../services/authService";
 
 
@@ -20,7 +21,7 @@ function Register() {
       const res = await registerRequest(data);
       setMessage(res.data.data);
       console.log("Registration successful:", res.data);
-      reset(); // Reset the form after successful registration
+      reset();
     } catch (err) {
       setError(err.response?.data?.message || "Registration failed");
     } finally {
@@ -29,62 +30,60 @@ function Register() {
   };
 
 
-  if(loading) {
-    return <span>Registering...</span>
-  }
-  
-  if(error) {
-    return <span>{error}</span>
-  }
-
   return (
-    <>
-    <div className="min-h-screen flex items-center justify-center bg-slate-100">
-      <div className="bg-white shadow-xl rounded-xl p-8 w-full max-w-md">
-        <h1 className="text-3xl font-bold mb-6 text-center">Register</h1>
-        <form className="space-y-4" onSubmit={handleSubmit(handleRegister)}>
+    <main className="auth-screen">
+      <section className="auth-copy">
+        <p className="eyebrow">Join Green CSJMU</p>
+        <h1>Report campus issues with better context.</h1>
+        <p>Create an account to submit complaints with location, priority, and updates in one place.</p>
+      </section>
+
+      <form className="auth-card" onSubmit={handleSubmit(handleRegister)}>
+        <div>
+          <p className="eyebrow">Create account</p>
+          <h2>Register</h2>
+        </div>
+          {error && <div className="error-banner">{error}</div>}
+          {message && <div className="success-banner">{message}</div>}
           <input
             type="fullname"
-            className="w-full border rounded-lg p-3"
             placeholder="Full Name"
             {...register("fullname")}
             />
-          {errors.fullname && <span>Full Name is required</span>}
-          <br />
+          {errors.fullname && <span className="field-error">Full Name is required</span>}
           <input
             type="email"
-            className="w-full border rounded-lg p-3"
             placeholder="Email"
             {...register("email")}
             />
-          {errors.email && <span>Email is required</span>}
-          <br />
+          {errors.email && <span className="field-error">Email is required</span>}
           <input
             type="password"
-            className="w-full border rounded-lg p-3"
             placeholder="Password"
             {...register("password")}
             />
-          {errors.password && <span>Password is required</span>}
-          <br />
-          <span>Role:</span>
-          <select className="w-full border rounded-lg p-3" {...register("role")}>
-            <option value="user">user</option>
+          {errors.password && <span className="field-error">Password is required</span>}
+          <label>
+            <span>Role</span>
+          <select {...register("role")}>
+            <option value="student">student</option>
             <option value="admin">admin</option>
           </select>
-          {errors.role && <span>Role is required</span>}
-          <br />
+          </label>
+          {errors.role && <span className="field-error">Role is required</span>}
+
+          <input
+            placeholder="Department (required for admin)"
+            {...register("department")}
+          />
           
-          <button className="w-full bg-indigo-600 hover:bg-indigo-700 text-white rounded-lg py-3" type="submit" disabled={loading}>
+          <button className="primary-button" type="submit" disabled={loading}>
             {loading ? "Registering..." : "Register"}
           </button>
+          <p className="auth-switch">Already registered? <Link to="/login">Login</Link></p>
         </form>
-        <div className=""> {message} </div>
-      </div>
-    </div>
-    </>
+    </main>
   );
 }
 
 export default Register;
-

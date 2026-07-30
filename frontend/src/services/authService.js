@@ -1,25 +1,21 @@
 import api from "../api/axios";
 
 export const registerRequest = (credentials) => {
-  return api.post("/api/users/register", credentials);
+  return api.post("/api/auth/register", credentials);
 }
 
 export const loginRequest = (credentials) => {
-  return api.post("/api/users/login", credentials);
-};
-
-export const fetchProfile = () => {
-  return api.get("/api/users/profile");
+  return api.post("/api/auth/login", credentials);
 };
 
 export const logoutRequest = () => {
-  return api.post("/api/users/logout");
+  return Promise.resolve();
 };
 
 export const refreshTokenRequest = () => {
-  return api.post("/api/users/refresh-Token");
+  return Promise.reject(new Error("Refresh token flow is not configured in this backend"));
 };
 
 export const verifyEmailRequest = (token) => {
-  return api.get(`/api/users/verify-email/${token}`);
+  return Promise.reject(new Error("Email verification is not configured in this backend"));
 }

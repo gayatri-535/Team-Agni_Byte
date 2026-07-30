@@ -4,10 +4,14 @@ import Sidebar from './Sidebar';
 
 function Layout() {
   return (
-    <div>
+    <div className="app-shell">
       <Navbar />
-      <Sidebar />
-      <Outlet />
+      <div className="app-body">
+        <Sidebar />
+        <main className="page-shell">
+          <Outlet />
+        </main>
+      </div>
     </div>
   );
 }

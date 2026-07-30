@@ -1,15 +1,22 @@
 import { create } from "zustand";
-import { fetchProfile, logoutRequest } from "../services/authService";
 
 const useAuthStore = create((set) => ({
   user: null, 
+  token: null,
   isAuthenticated: false,
   isLoading: true,
 
   checkAuth: async () => {
     try {
-      const res = await fetchProfile();
-      set({ user: res.data, isAuthenticated: true, isLoading: false });
+      const token = localStorage.getItem("green-csjmu-token");
+      const userRaw = localStorage.getItem("green-csjmu-user");
+
+      if (!token || !userRaw) {
+        set({ user: null, token: null, isAuthenticated: false, isLoading: false });
+        return;
+      }
+
+      set({ user: JSON.parse(userRaw), token, isAuthenticated: true, isLoading: false });
     } catch (err) {
       set({ user: null, isAuthenticated: false, isLoading: false });
     }
@@ -17,15 +24,18 @@ const useAuthStore = create((set) => ({
 
   setUser: (userData) => set({ user: userData, isAuthenticated: true, isLoading: false }),
 
-  login: (userData) => set({ user: userData, isAuthenticated: true, isLoading: false }),
+  login: (userData, token) => {
+    if (token) {
+      localStorage.setItem("green-csjmu-token", token);
+    }
+    localStorage.setItem("green-csjmu-user", JSON.stringify(userData));
+    set({ user: userData, token: token || null, isAuthenticated: true, isLoading: false });
+  },
 
   logout: async () => {
-    try {
-      await logoutRequest();
-    } catch (err) {
-      console.error("Logout failed", err);
-    }
-    set({ user: null, isAuthenticated: false });
+    localStorage.removeItem("green-csjmu-token");
+    localStorage.removeItem("green-csjmu-user");
+    set({ user: null, token: null, isAuthenticated: false, isLoading: false });
   }
 }));
 

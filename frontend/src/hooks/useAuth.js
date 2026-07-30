@@ -1,7 +1,7 @@
 import { useState } from "react";
 import { useNavigate, useLocation } from "react-router-dom";
 import useAuthStore from "../store/authStore";
-import { loginRequest, fetchProfile } from "../services/authService";
+import { loginRequest } from "../services/authService";
 
 export function useAuth() {
 
@@ -17,11 +17,11 @@ export function useAuth() {
     setError(null);
     
     try {
-      await loginRequest(data);
-      const res = await fetchProfile();
-      login(res.data);
+      const response = await loginRequest(data);
+      const payload = response.data.data;
+      login(payload.user, payload.token);
 
-      if (res.data.data.role === "user") {
+      if (payload.user.role === "student") {
           navigate(location.state?.from?.pathname || "/user/dashboard");
       } else {
           navigate(location.state?.from?.pathname || "/admin/dashboard");
